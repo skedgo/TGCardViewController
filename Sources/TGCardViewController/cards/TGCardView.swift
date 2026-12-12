@@ -74,6 +74,12 @@ public class TGCardView: TGCornerView, TGPreferrableView {
   
   private var titleHost: UIHostingController<AnyView>?
   
+  /// How much of the title shows when collapsed, if the card says so
+  private var titleCollapsedHeight: CGFloat?
+  
+  /// Where the header ended as of the last layout
+  private var laidOutHeaderHeight: CGFloat?
+  
   private var contentScrollViewObservation: NSKeyValueObservation?
   
   var grabHandles: [TGGrabHandleView] {
@@ -112,6 +118,32 @@ public class TGCardView: TGCornerView, TGPreferrableView {
     let isInSheet = sequence(first: self as UIView, next: \.superview)
       .contains { $0.next is TGSheetHostViewController }
     keepsContentInSafeArea = isInSheet
+  }
+  
+  // MARK: - Header height
+  
+  override public func layoutSubviews() {
+    super.layoutSubviews()
+    
+    // A title can change its height by itself, e.g., a SwiftUI title that
+    // got another line of text
+    guard let separator = contentSeparator else { return }
+    let height = separator.frame.maxY
+    let previous = laidOutHeaderHeight
+    // Before telling the controller, which can lay this out again
+    laidOutHeaderHeight = height
+    guard let previous, abs(height - previous) > 0.5 else { return }
+    
+    if let card = owningCard, card.title.isExtended, !card.autoIgnoreContentInset, let scrollView = contentScrollView {
+      // Content that's scrolled to its top stays right below the title
+      let isAtTop = scrollView.contentOffset.y <= 0.5 - scrollView.contentInset.top
+      scrollView.contentInset.top = height
+      if isAtTop {
+        scrollView.contentOffset.y = -height
+      }
+    }
+    
+    owningCard?.controller?.cardViewDidChangeHeaderHeight(self)
   }
   
   // MARK: - Safe area
@@ -200,9 +232,12 @@ public class TGCardView: TGCornerView, TGPreferrableView {
         titleView = view
         customDismissButton = button
         
-      case .customExtended(let view):
+      case .customExtended(let view, let collapsedHeight):
         let titleHost = UIHostingController(rootView: AnyView(view))
+        // Otherwise the title keeps the height of its first content
+        titleHost.sizingOptions = .intrinsicContentSize
         self.titleHost = titleHost
+        titleCollapsedHeight = collapsedHeight
         titleHost.view.backgroundColor = .clear
         titleView = titleHost.view
 
@@ -288,14 +323,21 @@ public class TGCardView: TGCornerView, TGPreferrableView {
   /// of the title's content, plus as much space as there is above it, where
   /// the sheet shows its grabber.
   ///
-  /// This looks at what the title draws, rather than at its bounds, as title
-  /// views can have different margins at their top and bottom, e.g., to sit
-  /// close to a grab handle, or to leave room before the content.
+  /// Unless the card says how much of its title to show, this looks at what
+  /// the title draws, rather than at its bounds, as title views can have
+  /// different margins at their top and bottom, e.g., to sit close to a grab
+  /// handle, or to leave room before the content.
   func sheetCollapsedHeight() -> CGFloat {
     let header = headerHeight(for: .collapsed)
     guard let titleView else { return header }
     
-    let content = Self.drawnFrame(of: titleView, in: self)
+    var content: CGRect
+    if let titleCollapsedHeight {
+      content = titleView.convert(titleView.bounds, to: self)
+      content.size.height = titleCollapsedHeight
+    } else {
+      content = Self.drawnFrame(of: titleView, in: self)
+    }
     guard
       !content.isNull,
       content.minY >= 0,

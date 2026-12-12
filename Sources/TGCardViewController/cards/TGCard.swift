@@ -43,7 +43,15 @@ open class TGCard: UIResponder, TGPreferrableView {
     /// use the default style.
     case custom(UIView, dismissButton: UIButton? = nil)
     
-    case customExtended(any View)
+    /// A SwiftUI title that the card's content scrolls under. The header
+    /// follows the title's height, also when that changes later.
+    ///
+    /// Provide `collapsedHeight` for how much of the title, from its top,
+    /// shows when the card is collapsed in a system sheet; the sheet then adds
+    /// as much space below that as there is above the title. Without it, the
+    /// card looks for what the title draws, which it can't find for most
+    /// SwiftUI views.
+    case customExtended(any View, collapsedHeight: CGFloat? = nil)
     
     /// No title at all. Make sure to call `controller?.pop()`
     /// when appropriate.

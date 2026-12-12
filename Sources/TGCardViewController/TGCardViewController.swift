@@ -1651,12 +1651,23 @@ extension TGCardViewController {
   
   /// Call this whenever the height of the current card's title has changed.
   ///
-  /// Generally not necessary to call, unless where you use a custom card title and it's height changed
-  /// after the card was first presented.
+  /// Generally not necessary to call, as a card notices this when it lays out next. Call it where you
+  /// use a custom card title, and need the change applied right away.
   public func cardTitleHeightDidChanged() {
     topCardView?.updateConstraintsIfNeeded()
     topCardView?.layoutIfNeeded()
 
+    updateForNewHeaderHeight()
+  }
+  
+  /// Called by a card's view when it lays out with a header of another height
+  func cardViewDidChangeHeaderHeight(_ cardView: TGCardView) {
+    guard let topCardView, cardView === topCardView || cardView.isDescendant(of: topCardView) else { return }
+    
+    updateForNewHeaderHeight()
+  }
+  
+  private func updateForNewHeaderHeight() {
     updateCardStructure(card: topCardView, position: cardPosition)
     
     // The collapsed sheet shows exactly the title
