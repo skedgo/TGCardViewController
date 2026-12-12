@@ -89,7 +89,7 @@ public class TGMapKitBuilder: TGCompatibleMapBuilder {
     // MKUserTrackingButton in iOS 11-16 just goes into a dumb spinner mode, if
     // no permissions are granted. To work around this, we disable it and
     // instead intercept taps.
-    switch CLLocationManager.authorizationStatus() {
+    switch CLLocationManager().authorizationStatus {
     case .notDetermined, .denied, .restricted:
       Self.updateTracker(tracker, enabled: false)
       let tapper = UITapGestureRecognizer()
@@ -116,7 +116,7 @@ public class TGMapKitBuilder: TGCompatibleMapBuilder {
       preconditionFailure()
     }
     
-    switch CLLocationManager.authorizationStatus() {
+    switch CLLocationManager().authorizationStatus {
     case .authorizedAlways, .authorizedWhenInUse:
       // authorisation might have since been granted
       Self.updateTracker(tracker, enabled: true)
