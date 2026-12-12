@@ -359,8 +359,17 @@ open class TGCardViewController: UIViewController {
   }
 
   /// Bottom-right counterpart of `persistentTopMapToolBarItems`. Items here are
-  /// arranged horizontally; per-card `bottomMapToolBarItems` appear to the right.
+  /// arranged along `bottomMapToolBarAxis`; per-card `bottomMapToolBarItems`
+  /// appear after them.
   public var persistentBottomMapToolBarItems: [UIView] = [] {
+    didSet { if isViewLoaded, defaultButtons != nil { updateMapToolbarItems() } }
+  }
+
+  /// Which way the bottom-right map tool bar stacks its items. A vertical one
+  /// takes less of the map's width, which the map's safe area keeps clear of.
+  ///
+  /// @default: `horizontal`
+  public var bottomMapToolBarAxis: NSLayoutConstraint.Axis = .horizontal {
     didSet { if isViewLoaded, defaultButtons != nil { updateMapToolbarItems() } }
   }
 
@@ -2229,6 +2238,9 @@ extension TGCardViewController {
     var topViews: [UIView] = []
     var bottomViews: [UIView] = []
     
+    // Before populating it, as the separators between items follow the axis
+    bottomFloatingView.axis = bottomMapToolBarAxis
+
     switch locationButtonPosition {
     case .top: topViews = defaultButtons
     case .bottom: bottomViews = defaultButtons
