@@ -55,31 +55,54 @@ struct PresentationStyleTests {
   @Test func sheetRisesAfterAnimatedPush() async throws {
     guard #available(iOS 27.0, *) else { return }
 
-    let navigator = UINavigationController(rootViewController: UIViewController())
-    let window = show(navigator)
+    let (navigator, window) = try await showNavigator()
     defer { window.isHidden = true }
-    try await settle()
 
     let controller = makeCardController()
     navigator.pushViewController(controller, animated: true)
-    let host = try await sheetHost(of: controller)
 
-    #expect(host.transitionCoordinator?.isAnimated == true)
+    #expect(try await sheetHost(of: controller).risesIntoPlace)
+  }
+
+  /// As when the controller is the map of a screen that has more to it
+  @Test func sheetRisesAfterAnimatedPushOfContainer() async throws {
+    guard #available(iOS 27.0, *) else { return }
+
+    let (navigator, window) = try await showNavigator()
+    defer { window.isHidden = true }
+
+    let controller = makeCardController()
+    navigator.pushViewController(contain(controller), animated: true)
+
+    #expect(try await sheetHost(of: controller).risesIntoPlace)
   }
 
   @Test func sheetShowsAtOnceWithoutAnimation() async throws {
     guard #available(iOS 27.0, *) else { return }
 
-    let navigator = UINavigationController(rootViewController: UIViewController())
-    let window = show(navigator)
+    let (navigator, window) = try await showNavigator()
     defer { window.isHidden = true }
-    try await settle()
 
     let controller = makeCardController()
     navigator.pushViewController(controller, animated: false)
-    let host = try await sheetHost(of: controller)
 
-    #expect(host.transitionCoordinator?.isAnimated != true)
+    #expect(try await !sheetHost(of: controller).risesIntoPlace)
+  }
+
+  /// The cards were there before, so they're back at once, rather than rising
+  /// again whenever a screen that got pushed over them goes away
+  @Test func sheetShowsAtOnceWhenBack() async throws {
+    guard #available(iOS 27.0, *) else { return }
+
+    let (navigator, window) = try await showNavigator()
+    defer { window.isHidden = true }
+
+    let controller = makeCardController()
+    navigator.pushViewController(controller, animated: true)
+    _ = try await sheetHost(of: controller)
+
+    // Asked directly, as nothing can be pushed over a sheet here
+    #expect(!controller.sheetRisesIntoPlace(animated: true))
   }
 
   @Test func embeddedShowsCardsInOwnViewInsideTab() async throws {
@@ -169,6 +192,23 @@ struct PresentationStyleTests {
     window.makeKeyAndVisible()
     window.layoutIfNeeded()
     return window
+  }
+
+  private func showNavigator() async throws -> (UINavigationController, UIWindow) {
+    let navigator = UINavigationController(rootViewController: UIViewController())
+    let window = show(navigator)
+    try await settle()
+    return (navigator, window)
+  }
+
+  private func contain(_ child: UIViewController) -> UIViewController {
+    let container = UIViewController()
+    container.addChild(child)
+    child.view.frame = container.view.bounds
+    child.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    container.view.addSubview(child.view)
+    child.didMove(toParent: container)
+    return container
   }
 
   /// The sheet with the cards, as soon as the controller presents it

@@ -151,6 +151,13 @@ extension TGCardViewController {
 
 extension TGCardViewController {
 
+  /// Whether a sheet that's installed now rises into place. That's only the
+  /// first time, when the controller arrives. After that the cards are back as
+  /// they were, e.g., when a screen that got pushed over them goes away.
+  func sheetRisesIntoPlace(animated: Bool) -> Bool {
+    animated && !didShowSystemSheet
+  }
+
   private func installSystemSheet(animated: Bool) {
     // Can't present while a transition is under way, e.g., when this got
     // pushed onto a navigation stack, as `viewDidAppear` gets called before
@@ -182,7 +189,8 @@ extension TGCardViewController {
 
     let position = cardPosition
 
-    let host = TGSheetHostViewController(cardController: self)
+    let host = TGSheetHostViewController(cardController: self, risesIntoPlace: sheetRisesIntoPlace(animated: animated))
+    didShowSystemSheet = true
     host.loadViewIfNeeded()
     syncSheetHostAppearance(host)
 
@@ -232,7 +240,7 @@ extension TGCardViewController {
     updateSheetContentScrollView()
 
     configureSheetSizing(host)
-    super.present(host, animated: animated)
+    super.present(host, animated: false)
   }
 
   /// Moves the cards back into this controller's view and removes the sheet.
