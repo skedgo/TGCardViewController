@@ -50,6 +50,38 @@ struct PresentationStyleTests {
     }
   }
 
+  /// The cards can't show while the controller is pushed, so they'd otherwise
+  /// pop in at the end of that
+  @Test func sheetRisesAfterAnimatedPush() async throws {
+    guard #available(iOS 27.0, *) else { return }
+
+    let navigator = UINavigationController(rootViewController: UIViewController())
+    let window = show(navigator)
+    defer { window.isHidden = true }
+    try await settle()
+
+    let controller = makeCardController()
+    navigator.pushViewController(controller, animated: true)
+    let host = try await sheetHost(of: controller)
+
+    #expect(host.transitionCoordinator?.isAnimated == true)
+  }
+
+  @Test func sheetShowsAtOnceWithoutAnimation() async throws {
+    guard #available(iOS 27.0, *) else { return }
+
+    let navigator = UINavigationController(rootViewController: UIViewController())
+    let window = show(navigator)
+    defer { window.isHidden = true }
+    try await settle()
+
+    let controller = makeCardController()
+    navigator.pushViewController(controller, animated: false)
+    let host = try await sheetHost(of: controller)
+
+    #expect(host.transitionCoordinator?.isAnimated != true)
+  }
+
   @Test func embeddedShowsCardsInOwnViewInsideTab() async throws {
     let controller = makeCardController()
     controller.presentationStyle = .embedded
@@ -137,6 +169,14 @@ struct PresentationStyleTests {
     window.makeKeyAndVisible()
     window.layoutIfNeeded()
     return window
+  }
+
+  /// The sheet with the cards, as soon as the controller presents it
+  private func sheetHost(of controller: TGCardViewController) async throws -> TGSheetHostViewController {
+    for _ in 0..<300 where controller.sheetHost == nil {
+      try await Task.sleep(for: .milliseconds(10))
+    }
+    return try #require(controller.sheetHost)
   }
 
   /// The initial cards get pushed on the first layout, and a sheet only gets
