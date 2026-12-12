@@ -131,12 +131,15 @@ extension TGCardViewController {
   ///
   /// Safe to call often: it does nothing if the sheet is already in the right state,
   /// and it defers changes it can't make yet, e.g., while something is presented.
-  func updateSystemSheetPresentation() {
+  ///
+  /// - Parameter animated: Whether a sheet that gets installed rises into
+  ///     place, rather than showing at once.
+  func updateSystemSheetPresentation(animated: Bool = false) {
     guard isViewLoaded else { return }
 
     let wantsSheet = wantsSystemSheet && topCardView != nil
     if wantsSheet, sheetHost == nil {
-      installSystemSheet()
+      installSystemSheet(animated: animated)
     } else if !wantsSheet, sheetHost != nil {
       uninstallSystemSheet(animated: topCardView == nil && isVisible)
     }
@@ -148,15 +151,25 @@ extension TGCardViewController {
 
 extension TGCardViewController {
 
-  private func installSystemSheet() {
+  /// Whether a sheet that's installed now rises into place. That's only the
+  /// first time, when the controller arrives. After that the cards are back as
+  /// they were, e.g., when a screen that got pushed over them goes away.
+  func sheetRisesIntoPlace(animated: Bool) -> Bool {
+    animated && !didShowSystemSheet
+  }
+
+  private func installSystemSheet(animated: Bool) {
     // Can't present while a transition is under way, e.g., when this got
     // pushed onto a navigation stack, as `viewDidAppear` gets called before
     // that transition fully completes. Keep the cards hidden and try again
-    // right after it, rather than showing them the classic way.
+    // right after it, rather than showing them the classic way. They rise
+    // into place then, if that transition was animated, as they'd pop in at
+    // its end otherwise.
     if let coordinator = transitionCoordinator {
-      coordinator.animate(alongsideTransition: nil) { [weak self] _ in
+      coordinator.animate(alongsideTransition: nil) { [weak self] context in
+        let animated = context.isAnimated
         DispatchQueue.main.async {
-          self?.updateSystemSheetPresentation()
+          self?.updateSystemSheetPresentation(animated: animated)
         }
       }
       return
@@ -176,7 +189,8 @@ extension TGCardViewController {
 
     let position = cardPosition
 
-    let host = TGSheetHostViewController(cardController: self)
+    let host = TGSheetHostViewController(cardController: self, risesIntoPlace: sheetRisesIntoPlace(animated: animated))
+    didShowSystemSheet = true
     host.loadViewIfNeeded()
     syncSheetHostAppearance(host)
 

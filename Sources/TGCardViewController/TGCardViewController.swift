@@ -399,6 +399,9 @@ open class TGCardViewController: UIViewController {
   
   var isVisible = false
   
+  /// Whether the cards showed in a system sheet before, see `installSystemSheet`
+  var didShowSystemSheet = false
+  
   /// To stop popping too quickly which messes things up
   private var isPopping = false
   

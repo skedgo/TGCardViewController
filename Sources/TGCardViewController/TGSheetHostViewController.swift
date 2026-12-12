@@ -28,8 +28,13 @@ final class TGSheetHostViewController: UIViewController {
   /// Whether something presented on top of the sheet covers the screen
   private var isCoveredByPresentation = false
 
-  init(cardController: TGCardViewController) {
+  /// Whether the sheet rises into place when it's presented, rather than
+  /// showing at once.
+  let risesIntoPlace: Bool
+
+  init(cardController: TGCardViewController, risesIntoPlace: Bool) {
     self.cardController = cardController
+    self.risesIntoPlace = risesIntoPlace
     super.init(nibName: nil, bundle: nil)
     modalPresentationStyle = .pageSheet
     isModalInPresentation = true
@@ -102,6 +107,35 @@ final class TGSheetHostViewController: UIViewController {
     if isCoveredByPresentation {
       cardController?.beginAppearanceTransition(true, animated: animated)
     }
+  }
+  
+  override func viewIsAppearing(_ animated: Bool) {
+    super.viewIsAppearing(animated)
+    
+    if risesIntoPlace, isBeingPresented {
+      riseIntoPlace()
+    }
+  }
+  
+  /// Moves the sheet up from below the screen, on top of where UIKit puts
+  /// it, as that also sets the sheet's transform. That's rather than presenting
+  /// it with an animation, which keeps the card controller in a transition,
+  /// when it can't push, present or dismiss anything else.
+  private func riseIntoPlace() {
+    guard
+      !UIAccessibility.isReduceMotionEnabled,
+      let sheet = presentationController?.presentedView
+    else { return }
+    
+    let rise = CASpringAnimation(keyPath: "transform.translation.y")
+    // It's not at its place yet, but has its size
+    rise.fromValue = sheet.bounds.height
+    rise.toValue = 0
+    rise.isAdditive = true
+    rise.stiffness = 300
+    rise.damping = 2 * rise.stiffness.squareRoot()
+    rise.duration = rise.settlingDuration
+    sheet.layer.add(rise, forKey: "TGRiseIntoPlace")
   }
   
   override func viewDidAppear(_ animated: Bool) {
