@@ -40,6 +40,35 @@ struct SystemSheetTests {
     #expect(abs(controller.cardWrapperMinOverlapTopConstraint.constant - second) < 1)
   }
 
+  // MARK: - Floating card toolbar
+
+  /// A collapsed sheet only has room for the card's title, which the items would cover
+  @Test func floatingCardItemsFadeWithSheetContent() async throws {
+    guard #available(iOS 27.0, *) else { return }
+
+    let card = TGPlainCard(title: "Title", contentView: UIView(), mapManager: TGMapManager(), initialPosition: .peaking)
+    card.floatingCardToolBarItems = [UIButton(configuration: .filled())]
+    let controller = makeCardController(rootCard: card)
+    let window = show(controller)
+    defer { window.isHidden = true }
+    try await settle()
+    #expect(controller.usesSystemSheet)
+
+    // The sheet doesn't get onto the screen in tests, so doesn't resolve its detents itself
+    controller.sheetDetentValues = [.collapsed: 80, .peaking: 400, .extended: 700]
+    let bottom = controller.view.bounds.height
+    let collapsedTop = bottom - (controller.sheetHeight(for: .collapsed) ?? 0)
+    let peakingTop = bottom - (controller.sheetHeight(for: .peaking) ?? 0)
+
+    controller.fadeCardContent(forSheetTop: collapsedTop)
+    #expect(controller.cardFloatingView.alpha < 0.01)
+    #expect(!controller.cardFloatingView.isUserInteractionEnabled)
+
+    controller.fadeCardContent(forSheetTop: peakingTop)
+    #expect(controller.cardFloatingView.alpha > 0.99)
+    #expect(controller.cardFloatingView.isUserInteractionEnabled)
+  }
+
   // MARK: - Appearance
 
   /// The sheet's glass takes its style from the presentation, not from what it presents
