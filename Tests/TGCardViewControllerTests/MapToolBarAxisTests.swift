@@ -51,6 +51,20 @@ struct MapToolBarAxisTests {
     #expect(frames[1].minY >= frames[0].maxY)
   }
 
+  /// As on an iPad, which has a bottom safe area inset but none on the side
+  @Test func bottomToolBarKeepsClearOfEdgesBesideCard() async throws {
+    let (controller, _) = makeCardController()
+    controller.mode = .sidebar
+    let window = show(controller)
+    defer { window.isHidden = true }
+    try await settle()
+
+    let insets = controller.view.safeAreaInsets
+    let frame = controller.bottomFloatingViewWrapper.convert(controller.bottomFloatingViewWrapper.bounds, to: controller.view)
+    #expect(controller.view.bounds.maxX - frame.maxX >= max(insets.right, 8))
+    #expect(controller.view.bounds.maxY - frame.maxY >= max(insets.bottom, 8))
+  }
+
   // MARK: - Helpers
 
   private func makeCardController() -> (TGCardViewController, [UIButton]) {

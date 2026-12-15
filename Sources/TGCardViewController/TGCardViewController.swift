@@ -2339,9 +2339,11 @@ extension TGCardViewController {
 
   func updateFloatingViewsConstraints() {
     if cardIsNextToMap(in: traitCollection) {
-      bottomFloatingViewBottomConstraint.constant = deviceIsiPhoneX() ? 0 : 8
-      bottomFloatingViewTrailingToSafeAreaConstraint.constant = deviceIsiPhoneX() ? 0 : 8
-      topFloatingViewTrailingToSafeAreaConstraint.constant = deviceIsiPhoneX() ? 0 : 8
+      // Each edge's own inset, as an iPad has one at the bottom but none on the side
+      let trailingInset = view.effectiveUserInterfaceLayoutDirection == .rightToLeft ? view.safeAreaInsets.left : view.safeAreaInsets.right
+      bottomFloatingViewBottomConstraint.constant = view.safeAreaInsets.bottom > 0 ? 0 : 8
+      bottomFloatingViewTrailingToSafeAreaConstraint.constant = trailingInset > 0 ? 0 : 8
+      topFloatingViewTrailingToSafeAreaConstraint.constant = trailingInset > 0 ? 0 : 8
       topFloatingViewTopConstraint.constant = deviceIsiPhoneX() ? view.safeAreaInsets.bottom : 8
     } else {
       bottomFloatingViewBottomConstraint.constant = 8
