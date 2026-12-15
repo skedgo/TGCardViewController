@@ -79,6 +79,25 @@ struct SystemSheetTests {
     #expect(padding.bottom == 0)
   }
 
+  /// A collapsed sheet beside the map only covers its bottom corner, so the map takes the
+  /// whole width above it
+  @Test func mapSpansCollapsedSheetBesideIt() async throws {
+    guard #available(iOS 27.0, *) else { return }
+
+    let controller = SheetBesideMapController(nibName: "TGCardViewController", bundle: TGCardViewController.bundle)
+    controller.rootCard = TGPlainCard(title: "Title", contentView: UIView(), mapManager: TGMapManager(), initialPosition: .collapsed)
+    let window = show(controller)
+    defer { window.isHidden = true }
+    try await settle()
+    #expect(controller.usesSystemSheet)
+
+    let bottom = controller.view.bounds.maxY
+    controller.besideFrame = CGRect(x: 16, y: bottom - 100, width: 320, height: 84)
+    let padding = controller.mapEdgePadding(for: .collapsed)
+    #expect(padding.left == 0)
+    #expect(padding.bottom == 100)
+  }
+
   // MARK: - Floating card toolbar
 
   /// A collapsed sheet only has room for the card's title, which the items would cover

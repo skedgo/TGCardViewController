@@ -891,8 +891,13 @@ open class TGCardViewController: UIViewController {
     var left: CGFloat = 0
     var right: CGFloat = 0
     
-    if usesSystemSheet, let sheetFrame = sheetFrameBesideMap {
-      // The map's to one side of the sheet, whatever its height
+    if usesSystemSheet, let sheetFrame = sheetFrameBesideMap, position == .collapsed {
+      // A collapsed sheet only takes the bottom corner, so the map gets the width above it
+      top = isShowingHeader ? 0 : topOverlap
+      bottom = max(0, view.bounds.maxY - sheetFrame.minY)
+
+    } else if usesSystemSheet, let sheetFrame = sheetFrameBesideMap {
+      // The map's to one side of the sheet
       top = isShowingHeader ? 0 : topOverlap
       bottom = 0
       if view.effectiveUserInterfaceLayoutDirection == .rightToLeft {
