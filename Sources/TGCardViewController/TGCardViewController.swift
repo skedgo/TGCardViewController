@@ -1635,13 +1635,15 @@ extension TGCardViewController {
     return mapInsets
   }
   
-  private func updateCardStructure(card: TGCardView?, position: TGCardPosition?) {
+  func updateCardStructure(card: TGCardView?, position: TGCardPosition?) {
     // Adjusting the safe area moves the map's attribution and adjust how it
     // centres the current location, etc.
     if let cardView = card {
+      // A sheet keeps to its own detents, and collapses to less than the
+      // card's header, while the card wrapper follows the sheet's top
       let bottomOverlap = max(
         Constants.minCardHeightWhenCollapsed,
-        cardView.headerHeight(for: position ?? .collapsed)
+        usesSystemSheet ? 0 : cardView.headerHeight(for: position ?? .collapsed)
       )
       cardWrapperMinOverlapTopConstraint.constant = bottomOverlap
     } else {

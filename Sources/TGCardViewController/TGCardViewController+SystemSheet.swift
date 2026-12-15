@@ -297,6 +297,7 @@ extension TGCardViewController {
   /// presentation and the sheet.
   private func updateCardChromeForPresentationStyle() {
     let inSheet = usesSystemSheet
+    updateCardStructure(card: topCardView, position: cardPosition)
 
     // The sheet provides the material, so the card wrapper is a placeholder
     if inSheet {
@@ -347,6 +348,11 @@ extension TGCardViewController {
       cardFloatingView.removeFromSuperview()
       updateCardFloatingViewContent(card: topCard)
     }
+    if !inSheet {
+      // Only the sheet fades them
+      cardFloatingView.alpha = 1
+      cardFloatingView.isUserInteractionEnabled = true
+    }
 
     view.setNeedsLayout()
   }
@@ -392,6 +398,17 @@ extension TGCardViewController {
     }
     if host.overrideUserInterfaceStyle != overrideUserInterfaceStyle {
       host.overrideUserInterfaceStyle = overrideUserInterfaceStyle
+    }
+
+    // The sheet's glass takes its style from the presentation, not from the host
+    guard #available(iOS 17.0, visionOS 1.0, *), let presentation = host.presentationController else { return }
+    let overridden = presentation.traitOverrides.contains(UITraitUserInterfaceStyle.self)
+    if overrideUserInterfaceStyle == .unspecified {
+      if overridden {
+        presentation.traitOverrides.remove(UITraitUserInterfaceStyle.self)
+      }
+    } else if !overridden || presentation.traitOverrides.userInterfaceStyle != overrideUserInterfaceStyle {
+      presentation.traitOverrides.userInterfaceStyle = overrideUserInterfaceStyle
     }
   }
 
@@ -1226,11 +1243,17 @@ extension TGCardViewController {
   
   /// Like the classic card does while dragging, fade the card's content from
   /// visible at the peaking height to hidden at the collapsed one, where the
-  /// sheet only shows the card's title.
-  private func fadeCardContent(forSheetTop sheetTop: CGFloat) {
+  /// sheet only shows the card's title. The card's floating items go with it,
+  /// as they'd otherwise cover that title.
+  func fadeCardContent(forSheetTop sheetTop: CGFloat) {
     guard let cardView = topCardView, let alpha = sheetExpansion(forSheetTop: sheetTop) else { return }
     updateSheetBackground(alpha: alpha)
-    
+
+    if cardFloatingView.superview != nil {
+      cardFloatingView.alpha = alpha
+      cardFloatingView.isUserInteractionEnabled = alpha > 0.5
+    }
+
     if let current = cardView.contentScrollView?.alpha, abs(current - alpha) < 0.01 {
       return
     }

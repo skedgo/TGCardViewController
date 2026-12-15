@@ -316,6 +316,11 @@ extension TGPageCard: TGPageCardViewDelegate {
     } else {
       delegate?.contentScrollViewDidChange(old: nil, for: self)
     }
+
+    // The new page's title can be of another height, e.g., for a collapsed sheet
+    if let pageCardView = cardView {
+      controller?.cardViewDidChangeHeaderHeight(pageCardView)
+    }
   }
   
 }
