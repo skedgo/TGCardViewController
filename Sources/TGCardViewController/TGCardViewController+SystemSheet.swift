@@ -1201,8 +1201,7 @@ extension TGCardViewController {
 
     // A sheet that doesn't span the width keeps the map clear next to it,
     // rather than below it
-    let sheetFrame = host.view.convert(host.view.bounds, to: view)
-    if sheetFrame.width < view.bounds.width * 0.75 {
+    if let sheetFrame = sheetFrameBesideMap {
       var insets = UIEdgeInsets.zero
       if view.effectiveUserInterfaceLayoutDirection == .rightToLeft {
         insets.right = max(0, view.bounds.maxX - sheetFrame.minX - view.safeAreaInsets.right)
@@ -1212,6 +1211,8 @@ extension TGCardViewController {
       if mapViewController.additionalSafeAreaInsets != insets {
         mapViewController.additionalSafeAreaInsets = insets
       }
+      // The sheet comes up after the card, which had the padding for a card below the map
+      updateMapEdgePadding()
       alignHeader(withSheetFrame: sheetFrame)
       fadeCardContent(forSheetTop: sheetFrame.minY)
       syncVerticalBarItems(sheetTop: sheetFrame.minY)
