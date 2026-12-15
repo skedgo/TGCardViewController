@@ -61,6 +61,24 @@ struct SystemSheetTests {
     #expect(abs(insets.bottom - sheetHeight) < 1)
   }
 
+  /// A sheet beside the map, as on an iPad, leaves the map the rest of the width
+  @Test func mapClearsSheetBesideIt() async throws {
+    guard #available(iOS 27.0, *) else { return }
+
+    let controller = SheetBesideMapController(nibName: "TGCardViewController", bundle: TGCardViewController.bundle)
+    controller.rootCard = TGPlainCard(title: "Title", contentView: UIView(), mapManager: TGMapManager(), initialPosition: .peaking)
+    let window = show(controller)
+    defer { window.isHidden = true }
+    try await settle()
+    #expect(controller.usesSystemSheet)
+
+    // The sheet doesn't get onto the screen in tests, so doesn't have a frame itself
+    controller.besideFrame = CGRect(x: 16, y: 80, width: 320, height: 600)
+    let padding = controller.mapEdgePadding(for: .peaking)
+    #expect(padding.left == 336)
+    #expect(padding.bottom == 0)
+  }
+
   // MARK: - Floating card toolbar
 
   /// A collapsed sheet only has room for the card's title, which the items would cover
@@ -109,6 +127,11 @@ struct SystemSheetTests {
   }
 
   // MARK: - Helpers
+
+  private final class SheetBesideMapController: TGCardViewController {
+    var besideFrame: CGRect?
+    override var sheetFrameBesideMap: CGRect? { besideFrame }
+  }
 
   /// A one-line title, then a title with a subtitle
   private func makePageCard(initialPosition: TGCardPosition) -> TGPageCard {

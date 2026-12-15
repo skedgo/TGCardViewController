@@ -783,12 +783,7 @@ open class TGCardViewController: UIViewController {
     updateTopInfoViewConstraints()
     view.setNeedsUpdateConstraints()
     
-    if !mapView.frame.isEmpty {
-      let edgePadding = mapEdgePadding(for: cardPosition)
-      if let mapManager = topCard?.mapManager, mapManager.edgePadding != edgePadding {
-        mapManager.edgePadding = edgePadding
-      }
-    }
+    updateMapEdgePadding()
     
     if let scrollView = topCardView?.contentScrollView {
       view.updateConstraintsIfNeeded() // to get the correct frames
@@ -858,6 +853,23 @@ open class TGCardViewController: UIViewController {
     return (collapsedMinY - extendedMinY) / 2
   }
   
+  /// Tells the top card's map manager of the padding for where the card is, if it's changed
+  func updateMapEdgePadding() {
+    guard !mapView.frame.isEmpty else { return }
+    let edgePadding = mapEdgePadding(for: cardPosition)
+    if let mapManager = topCard?.mapManager, mapManager.edgePadding != edgePadding {
+      mapManager.edgePadding = edgePadding
+    }
+  }
+
+  /// The sheet's frame in this controller's view, when it's beside the map rather than along
+  /// its bottom, as on an iPad. Not in the extension for the sheet, so tests can stand in for it.
+  var sheetFrameBesideMap: CGRect? {
+    guard let host = sheetHost, host.view.window != nil else { return nil }
+    let frame = host.view.convert(host.view.bounds, to: view)
+    return frame.width < view.bounds.width * 0.75 ? frame : nil
+  }
+
   /// The current amount of points of content at the top of the view
   /// that's overlapping with the map. Includes status bar, if visible.
   fileprivate var topOverlap: CGFloat {
@@ -876,9 +888,20 @@ open class TGCardViewController: UIViewController {
     assert(mapView.frame.isEmpty == false, "Don't call this before we have a map view frame.")
     let top: CGFloat
     let bottom: CGFloat
-    let left: CGFloat
+    var left: CGFloat = 0
+    var right: CGFloat = 0
     
-    if usesSystemSheet, let sheetBottom = sheetHeight(for: position == .collapsed ? .collapsed : .peaking) {
+    if usesSystemSheet, let sheetFrame = sheetFrameBesideMap {
+      // The map's to one side of the sheet, whatever its height
+      top = isShowingHeader ? 0 : topOverlap
+      bottom = 0
+      if view.effectiveUserInterfaceLayoutDirection == .rightToLeft {
+        right = max(0, view.bounds.maxX - sheetFrame.minX)
+      } else {
+        left = max(0, sheetFrame.maxX)
+      }
+      
+    } else if usesSystemSheet, let sheetBottom = sheetHeight(for: position == .collapsed ? .collapsed : .peaking) {
       // As below, the card's overlap but capped at the peaking position
       left = 0
       top = isShowingHeader ? 0 : topOverlap
@@ -908,7 +931,7 @@ open class TGCardViewController: UIViewController {
       bottom = height - cardY
     }
     
-    return UIEdgeInsets(top: top, left: left, bottom: bottom, right: 0)
+    return UIEdgeInsets(top: top, left: left, bottom: bottom, right: right)
   }
   
   /// Call this whenever the card position changes to properly configure the map shadow
