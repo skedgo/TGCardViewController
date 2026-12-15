@@ -40,6 +40,27 @@ struct SystemSheetTests {
     #expect(abs(controller.cardWrapperMinOverlapTopConstraint.constant - second) < 1)
   }
 
+  // MARK: - Map
+
+  /// A collapsed sheet only shows the card's title, so it's shorter than the card's header
+  @Test func mapReachesCollapsedSheet() async throws {
+    guard #available(iOS 27.0, *) else { return }
+
+    let card = TGPlainCard(title: "Title", subtitle: "Subtitle", contentView: UIView(), mapManager: TGMapManager(), initialPosition: .collapsed)
+    let controller = makeCardController(rootCard: card)
+    let window = show(controller)
+    defer { window.isHidden = true }
+    try await settle()
+    #expect(controller.usesSystemSheet)
+
+    let header = try #require(controller.topCardView).headerHeight(for: .collapsed)
+    let sheetHeight = header - 20
+    let maxHeight = controller.view.bounds.height - controller.view.safeAreaInsets.bottom - controller.headerView.frame.maxY
+    let insets = controller.updateCardPosition(y: maxHeight - sheetHeight)
+
+    #expect(abs(insets.bottom - sheetHeight) < 1)
+  }
+
   // MARK: - Floating card toolbar
 
   /// A collapsed sheet only has room for the card's title, which the items would cover

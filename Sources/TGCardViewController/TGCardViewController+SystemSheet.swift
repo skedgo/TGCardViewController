@@ -297,6 +297,7 @@ extension TGCardViewController {
   /// presentation and the sheet.
   private func updateCardChromeForPresentationStyle() {
     let inSheet = usesSystemSheet
+    updateCardStructure(card: topCardView, position: cardPosition)
 
     // The sheet provides the material, so the card wrapper is a placeholder
     if inSheet {
