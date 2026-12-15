@@ -40,6 +40,24 @@ struct SystemSheetTests {
     #expect(abs(controller.cardWrapperMinOverlapTopConstraint.constant - second) < 1)
   }
 
+  // MARK: - Appearance
+
+  /// The sheet's glass takes its style from the presentation, not from what it presents
+  @Test func sheetFollowsControllerStyle() async throws {
+    guard #available(iOS 27.0, *) else { return }
+
+    let controller = makeCardController(rootCard: TGPlainCard(title: "Title", contentView: UIView(), mapManager: TGMapManager()))
+    controller.loadViewIfNeeded()
+    controller.overrideUserInterfaceStyle = .dark
+    let window = show(controller)
+    defer { window.isHidden = true }
+    try await settle()
+
+    let sheet = try #require(controller.sheetHost?.presentationController)
+    #expect(sheet.traitOverrides.contains(UITraitUserInterfaceStyle.self))
+    #expect(sheet.traitOverrides.userInterfaceStyle == .dark)
+  }
+
   // MARK: - Helpers
 
   /// A one-line title, then a title with a subtitle

@@ -393,6 +393,17 @@ extension TGCardViewController {
     if host.overrideUserInterfaceStyle != overrideUserInterfaceStyle {
       host.overrideUserInterfaceStyle = overrideUserInterfaceStyle
     }
+
+    // The sheet's glass takes its style from the presentation, not from the host
+    guard #available(iOS 17.0, visionOS 1.0, *), let presentation = host.presentationController else { return }
+    let overridden = presentation.traitOverrides.contains(UITraitUserInterfaceStyle.self)
+    if overrideUserInterfaceStyle == .unspecified {
+      if overridden {
+        presentation.traitOverrides.remove(UITraitUserInterfaceStyle.self)
+      }
+    } else if !overridden || presentation.traitOverrides.userInterfaceStyle != overrideUserInterfaceStyle {
+      presentation.traitOverrides.userInterfaceStyle = overrideUserInterfaceStyle
+    }
   }
 
   /// Tells the sheet which scroll view to track for scrolling vs. resizing.
