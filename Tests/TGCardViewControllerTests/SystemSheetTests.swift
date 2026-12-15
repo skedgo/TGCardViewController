@@ -1,0 +1,79 @@
+//
+//  SystemSheetTests.swift
+//  TGCardViewControllerTests
+//
+//  Created by Claude Code on 15/12/2026.
+//  Copyright © 2026 SkedGo Pty Ltd. All rights reserved.
+//
+
+import Testing
+import UIKit
+
+@testable import TGCardViewController
+
+@MainActor
+@Suite(.serialized)
+struct SystemSheetTests {
+
+  // MARK: - Page cards
+
+  /// The sheet's collapsed detent comes from the same header height, but the sheet
+  /// doesn't get onto the screen in tests
+  @Test func collapsedPageCardFollowsCurrentPageTitle() async throws {
+    let pageCard = makePageCard(initialPosition: .collapsed)
+    let controller = makeCardController(rootCard: pageCard)
+    controller.presentationStyle = .embedded
+    let window = show(controller)
+    defer { window.isHidden = true }
+    try await settle()
+
+    let pageView = try #require(controller.topCardView as? TGPageCardView)
+    let first = pageView.cardViews[0].headerHeight(for: .collapsed)
+    let second = pageView.cardViews[1].headerHeight(for: .collapsed)
+    #expect(second > first + 1)
+    #expect(abs(controller.cardWrapperMinOverlapTopConstraint.constant - first) < 1)
+
+    // Scrolling doesn't animate without a window scene, so it doesn't tell the card
+    pageView.move(to: 1, animated: false)
+    pageCard.didChangeCurrentPage(to: 1, animated: false)
+
+    #expect(abs(controller.cardWrapperMinOverlapTopConstraint.constant - second) < 1)
+  }
+
+  // MARK: - Helpers
+
+  /// A one-line title, then a title with a subtitle
+  private func makePageCard(initialPosition: TGCardPosition) -> TGPageCard {
+    let cards = [
+      TGPlainCard(title: "One line", contentView: UIView(), mapManager: TGMapManager()),
+      TGPlainCard(title: "Two lines", subtitle: "With a subtitle", contentView: UIView(), mapManager: TGMapManager()),
+    ]
+    return TGPageCard(cards: cards, includeHeader: false, initialPosition: initialPosition)
+  }
+
+  private func makeCardController(rootCard: TGCard) -> TGCardViewController {
+    let controller = TGCardViewController(nibName: "TGCardViewController", bundle: TGCardViewController.bundle)
+    controller.rootCard = rootCard
+    return controller
+  }
+
+  private func show(_ root: UIViewController) -> UIWindow {
+    let window: UIWindow
+    if let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first {
+      window = UIWindow(windowScene: scene)
+    } else {
+      window = UIWindow(frame: UIScreen.main.bounds)
+    }
+    window.rootViewController = root
+    window.makeKeyAndVisible()
+    window.layoutIfNeeded()
+    return window
+  }
+
+  /// The initial cards get pushed on the first layout, and a sheet only gets
+  /// presented once the controller appeared
+  private func settle() async throws {
+    try await Task.sleep(for: .milliseconds(750))
+  }
+
+}
