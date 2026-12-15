@@ -91,11 +91,17 @@ struct SystemSheetTests {
     try await settle()
     #expect(controller.usesSystemSheet)
 
+    // The sheet doesn't get onto the screen in tests, so doesn't have a frame or detents itself
+    controller.sheetDetentValues = [.collapsed: 84, .peaking: 400, .extended: 700]
     let bottom = controller.view.bounds.maxY
     controller.besideFrame = CGRect(x: 16, y: bottom - 100, width: 320, height: 84)
     let padding = controller.mapEdgePadding(for: .collapsed)
     #expect(padding.left == 0)
     #expect(padding.bottom == 100)
+
+    // Dragged up, but not let go yet, so the map doesn't squeeze in above it
+    controller.besideFrame = CGRect(x: 16, y: bottom - 416, width: 320, height: 400)
+    #expect(controller.mapEdgePadding(for: .collapsed) == padding)
   }
 
   // MARK: - Floating card toolbar

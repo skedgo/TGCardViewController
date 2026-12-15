@@ -892,9 +892,11 @@ open class TGCardViewController: UIViewController {
     var right: CGFloat = 0
     
     if usesSystemSheet, let sheetFrame = sheetFrameBesideMap, position == .collapsed {
-      // A collapsed sheet only takes the bottom corner, so the map gets the width above it
+      // A collapsed sheet only takes the bottom corner, so the map gets the width above it.
+      // That's the collapsed height, not the sheet's, which grows while it's dragged up.
       top = isShowingHeader ? 0 : topOverlap
-      bottom = max(0, view.bounds.maxY - sheetFrame.minY)
+      let height = sheetDetentValues[.collapsed] ?? sheetFrame.height
+      bottom = max(0, view.bounds.maxY - sheetFrame.maxY + height)
 
     } else if usesSystemSheet, let sheetFrame = sheetFrameBesideMap {
       // The map's to one side of the sheet
