@@ -2772,8 +2772,12 @@ extension TGCardViewController: UIGestureRecognizerDelegate {
     let swipeHorizontally = abs(velocity.x) > abs(velocity.y)
     
     let y = cardWrapperDesiredTopConstraint.constant
-    
-    switch (y, scrollView.contentOffset.y, direction, swipeHorizontally) {
+
+    // How far the content is scrolled from its top, which is at a negative
+    // offset when the content scrolls under the title
+    let scrollOffset = scrollView.contentOffset.y + scrollView.contentInset.top
+
+    switch (y, scrollOffset, direction, swipeHorizontally) {
     case (collapsedMinY, _, _, _), (peakY, _, _, _):
       // we don't care about any other conditions, as long as the top card is at
       // one of these two positions, scrolling is disabled.
@@ -2807,7 +2811,7 @@ extension TGCardViewController: UIGestureRecognizerDelegate {
     // we do the inner pan. So we can let it pass. This works in combination
     // with the early exist in handleInnerPan.
     if #available(iOS 26.0, *) {
-      return scrollView.contentOffset.y <= 0
+      return scrollOffset <= 0
     } else {
       return false
     }
