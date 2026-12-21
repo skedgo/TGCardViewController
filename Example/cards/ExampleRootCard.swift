@@ -138,6 +138,7 @@ fileprivate class DataSource : NSObject, UITableViewDelegate, UITableViewDataSou
   
   init(offersTabs: Bool) {
     var items: [Item] = [
+      (title: "Show Headers", destination: .card(ExampleHeadersCard())),
       (title: "Show Table",   destination: .card(ExampleTableCard())),
       (title: "Show Pages",   destination: .card(ExamplePageCard())),
       (title: "Custom title", destination: .card(ExampleCustomTitleCard())),

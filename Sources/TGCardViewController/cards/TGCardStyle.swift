@@ -12,24 +12,50 @@ public struct TGCardStyle {
   
   public static let `default` = TGCardStyle()
 
-  /// Font to use for title, defaults to bold system font with size 17pt.
+  /// Font to use for title. Defaults to the bold Title 1 text style on
+  /// iOS 26 and later, like the titles of the sheets in Apple's apps, such as
+  /// Find My, and to bold system font with size 17pt before.
   public var titleFont: UIFont = {
     if #available(iOS 26.0, *) {
-      if let descriptor = UIFontDescriptor.preferredFontDescriptor(withTextStyle: .largeTitle).withSymbolicTraits(.traitBold) {
-        return UIFont.init(descriptor: descriptor, size: descriptor.pointSize)
+      if let descriptor = UIFontDescriptor.preferredFontDescriptor(withTextStyle: .title1).withSymbolicTraits(.traitBold) {
+        return UIFont(descriptor: descriptor, size: descriptor.pointSize)
       } else {
-        return .preferredFont(forTextStyle: .largeTitle)
+        return .preferredFont(forTextStyle: .title1)
       }
     } else {
       return .boldSystemFont(ofSize: 17)
     }
   }()
 
+  /// Font to use for the title when the header also has a subtitle. Defaults
+  /// to the bold Title 2 text style on iOS 26 and later, like a sheet's
+  /// navigation bar with a subtitle, and to `nil` before.
+  ///
+  /// When `nil`, the title uses `titleFont` with or without a subtitle.
+  public var titleFontWithSubtitle: UIFont? = {
+    if #available(iOS 26.0, *) {
+      if let descriptor = UIFontDescriptor.preferredFontDescriptor(withTextStyle: .title2).withSymbolicTraits(.traitBold) {
+        return UIFont(descriptor: descriptor, size: descriptor.pointSize)
+      } else {
+        return .preferredFont(forTextStyle: .title2)
+      }
+    } else {
+      return nil
+    }
+  }()
+
   /// Title colour, defaults to system label color
   public var titleTextColor: UIColor = .label
 
-  /// Font to use for subtitles, defaults to system font with size 15pt.
-  public var subtitleFont: UIFont = .systemFont(ofSize: 15)
+  /// Font to use for subtitles. Defaults to the Subheadline text style on
+  /// iOS 26 and later, and to system font with size 15pt before.
+  public var subtitleFont: UIFont = {
+    if #available(iOS 26.0, *) {
+      return .preferredFont(forTextStyle: .subheadline)
+    } else {
+      return .systemFont(ofSize: 15)
+    }
+  }()
 
   /// Colour for subtitles, defaults to secondary label color
   public var subtitleTextColor: UIColor = .secondaryLabel

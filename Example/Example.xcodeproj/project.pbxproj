@@ -3,11 +3,10 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 54;
+	objectVersion = 60;
 	objects = {
 
 /* Begin PBXBuildFile section */
-		3A789DFC26DCA6DB0035B61F /* TGCardViewController in Frameworks */ = {isa = PBXBuildFile; productRef = 3A789DFB26DCA6DB0035B61F /* TGCardViewController */; };
 		3AD3BA6127421B8700E33015 /* ExampleCardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AD3BA4127421B8700E33015 /* ExampleCardViewController.swift */; };
 		3AD3BA6227421B8700E33015 /* ExampleCityCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AD3BA4327421B8700E33015 /* ExampleCityCard.swift */; };
 		3AD3BA6327421B8700E33015 /* ExampleAccessoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AD3BA4427421B8700E33015 /* ExampleAccessoryView.swift */; };
@@ -33,7 +32,8 @@
 		3AD3BA7827421B8700E33015 /* TurnByTurnHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AD3BA5E27421B8700E33015 /* TurnByTurnHeaderView.swift */; };
 		3AD3BA7927421B8700E33015 /* TurnByTurnTitleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AD3BA5F27421B8700E33015 /* TurnByTurnTitleView.swift */; };
 		3AD3BA7A27421B8700E33015 /* TurnByTurnTitleView.xib in Resources */ = {isa = PBXBuildFile; fileRef = 3AD3BA6027421B8700E33015 /* TurnByTurnTitleView.xib */; };
-		3AD3BA8127421D4300E33015 /* TGCardViewController in Frameworks */ = {isa = PBXBuildFile; productRef = 3AD3BA8027421D4300E33015 /* TGCardViewController */; };
+		4A4D719730D90D8400B31EF2 /* TGCardViewController in Frameworks */ = {isa = PBXBuildFile; productRef = 4A4D719630D90D8400B31EF2 /* TGCardViewController */; };
+		4AB4A8D730D912B100B0B393 /* ExampleHeadersCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AB0D7E130D912B0008AA295 /* ExampleHeadersCard.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -50,7 +50,6 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		3AA996FF27422BC200F4F15F /* TGCardViewController */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TGCardViewController; path = ..; sourceTree = "<group>"; };
 		3ACA74801E716AFC00408678 /* Example.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Example.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3AD3BA3E27421B8700E33015 /* Example.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = Example.xcodeproj; sourceTree = "<group>"; };
 		3AD3BA4127421B8700E33015 /* ExampleCardViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ExampleCardViewController.swift; sourceTree = "<group>"; };
@@ -80,6 +79,7 @@
 		3AD3BA5F27421B8700E33015 /* TurnByTurnTitleView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TurnByTurnTitleView.swift; sourceTree = "<group>"; };
 		3AD3BA6027421B8700E33015 /* TurnByTurnTitleView.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = TurnByTurnTitleView.xib; sourceTree = "<group>"; };
 		3AD3BA7D27421C8A00E33015 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		4AB0D7E130D912B0008AA295 /* ExampleHeadersCard.swift */ = {isa = PBXFileReference; name = ExampleHeadersCard.swift; path = ExampleHeadersCard.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -87,8 +87,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				3AD3BA8127421D4300E33015 /* TGCardViewController in Frameworks */,
-				3A789DFC26DCA6DB0035B61F /* TGCardViewController in Frameworks */,
+				4A4D719730D90D8400B31EF2 /* TGCardViewController in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -98,7 +97,6 @@
 		3ACA74771E716AFC00408678 = {
 			isa = PBXGroup;
 			children = (
-				3AA996FF27422BC200F4F15F /* TGCardViewController */,
 				3AD3BA3D27421B8700E33015 /* Example */,
 				3ACA74811E716AFC00408678 /* Products */,
 			);
@@ -148,6 +146,7 @@
 				3AD3BA4827421B8700E33015 /* ExampleTableCard.swift */,
 				3AD3BA4E27421B8700E33015 /* ExampleTableChildCard.swift */,
 				3AD3BA4C27421B8700E33015 /* ExampleTableDataSource.swift */,
+				4AB0D7E130D912B0008AA295 /* ExampleHeadersCard.swift */,
 			);
 			path = cards;
 			sourceTree = "<group>";
@@ -194,8 +193,7 @@
 			);
 			name = Example;
 			packageProductDependencies = (
-				3A789DFB26DCA6DB0035B61F /* TGCardViewController */,
-				3AD3BA8027421D4300E33015 /* TGCardViewController */,
+				4A4D719630D90D8400B31EF2 /* TGCardViewController */,
 			);
 			productName = TGCardViewController;
 			productReference = 3ACA74801E716AFC00408678 /* Example.app */;
@@ -228,7 +226,7 @@
 			);
 			mainGroup = 3ACA74771E716AFC00408678;
 			packageReferences = (
-				3AD3BA7F27421D4300E33015 /* XCRemoteSwiftPackageReference "TGCardViewController" */,
+				4A4D719530D90D8400B31EF2 /* XCLocalSwiftPackageReference ".." */,
 			);
 			productRefGroup = 3ACA74811E716AFC00408678 /* Products */;
 			projectDirPath = "";
@@ -283,6 +281,7 @@
 				3AD3BA6127421B8700E33015 /* ExampleCardViewController.swift in Sources */,
 				3AD3BA6227421B8700E33015 /* ExampleCityCard.swift in Sources */,
 				3AD3BA6527421B8700E33015 /* ExampleChildContentView.swift in Sources */,
+				4AB4A8D730D912B100B0B393 /* ExampleHeadersCard.swift in Sources */,
 				3AD3BA6427421B8700E33015 /* ExampleLocationManager.swift in Sources */,
 				3AD3BA6D27421B8700E33015 /* ExampleTableChildCard.swift in Sources */,
 			);
@@ -493,25 +492,17 @@
 		};
 /* End XCConfigurationList section */
 
-/* Begin XCRemoteSwiftPackageReference section */
-		3AD3BA7F27421D4300E33015 /* XCRemoteSwiftPackageReference "TGCardViewController" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/skedgo/TGCardViewController.git";
-			requirement = {
-				branch = main;
-				kind = branch;
-			};
+/* Begin XCLocalSwiftPackageReference section */
+		4A4D719530D90D8400B31EF2 /* XCLocalSwiftPackageReference ".." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ..;
 		};
-/* End XCRemoteSwiftPackageReference section */
+/* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		3A789DFB26DCA6DB0035B61F /* TGCardViewController */ = {
+		4A4D719630D90D8400B31EF2 /* TGCardViewController */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = TGCardViewController;
-		};
-		3AD3BA8027421D4300E33015 /* TGCardViewController */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 3AD3BA7F27421D4300E33015 /* XCRemoteSwiftPackageReference "TGCardViewController" */;
+			package = 4A4D719530D90D8400B31EF2 /* XCLocalSwiftPackageReference ".." */;
 			productName = TGCardViewController;
 		};
 /* End XCSwiftPackageProductDependency section */
