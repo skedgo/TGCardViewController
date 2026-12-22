@@ -158,11 +158,12 @@ struct SystemSheetTests {
     override var sheetFrameBesideMap: CGRect? { besideFrame }
   }
 
-  /// A one-line title, then a title with a subtitle
+  /// A one-line title, then a two-line title with a subtitle, which makes it
+  /// taller than the close button, too
   private func makePageCard(initialPosition: TGCardPosition) -> TGPageCard {
     let cards = [
       TGPlainCard(title: "One line", contentView: UIView(), mapManager: TGMapManager()),
-      TGPlainCard(title: "Two lines", subtitle: "With a subtitle", contentView: UIView(), mapManager: TGMapManager()),
+      TGPlainCard(title: "Two\nlines", subtitle: "With a subtitle", contentView: UIView(), mapManager: TGMapManager()),
     ]
     return TGPageCard(cards: cards, includeHeader: false, initialPosition: initialPosition)
   }

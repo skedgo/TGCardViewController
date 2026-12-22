@@ -133,6 +133,12 @@ class TGPageCardView: TGCardView {
     return 0
   }
   
+  /// The page's scroll view can start at the top of the card, under the title,
+  /// so only the page itself knows how high its header is
+  override func headerHeight(for position: TGCardPosition) -> CGFloat {
+    cardView(index: currentLogicalIndex())?.headerHeight(for: position) ?? 0
+  }
+  
   override var contentScrollView: UIScrollView? {
     get {
       let logical = currentLogicalIndex()
