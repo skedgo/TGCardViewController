@@ -120,6 +120,10 @@ private extension HeaderVariant {
     variants.append(HeaderVariant(title: "Page header", detail: "TGPageCard with TGPageHeaderView") {
       ExamplePageCard()
     })
+
+    variants.append(HeaderVariant(title: "Pages with short content", detail: "TGPageCard with .default titles") {
+      ShortPagesCard()
+    })
     
     if #available(iOS 26.0, *) {
       variants.append(HeaderVariant(title: "System sheet, for comparison", detail: "UINavigationController in a sheet", makeSheet: {
@@ -199,6 +203,48 @@ private class NoTitleCard: TGPlainCard {
     content.addArrangedSubview(close)
     content.isLayoutMarginsRelativeArrangement = true
     content.directionalLayoutMargins = .init(top: 20, leading: 16, bottom: 20, trailing: 16)
+  }
+
+}
+
+/// Pages with default titles and content that's shorter than the card, to check
+/// that the card collapses to the title of the current page, and that short
+/// content fills the space below the title without scrolling
+private class ShortPagesCard: TGPageCard {
+
+  init() {
+    let accessory = UILabel()
+    accessory.text = "Tall accessory"
+    accessory.textAlignment = .center
+    accessory.backgroundColor = .systemTeal.withAlphaComponent(0.3)
+    accessory.heightAnchor.constraint(equalToConstant: 200).isActive = true
+
+    super.init(cards: [
+      TGPlainCard(
+        title: "Tall header",
+        contentView: Self.makeContent(),
+        accessoryView: accessory,
+        mapManager: TGMapManager.nuremberg
+      ),
+      TGPlainCard(
+        title: "Title only",
+        contentView: Self.makeContent(),
+        mapManager: TGMapManager.sydney
+      ),
+    ], includeHeader: false)
+  }
+
+  /// Marks where the content starts and ends
+  private static func makeContent() -> UIView {
+    let top = explanationLabel("Top of the content. Collapsed, the card should show the title. Extended, it shouldn't scroll, and the end of the content should be visible.")
+    let bottom = explanationLabel("End of the content")
+
+    let content = UIStackView(arrangedSubviews: [top, UIView(), bottom])
+    content.axis = .vertical
+    content.isLayoutMarginsRelativeArrangement = true
+    content.directionalLayoutMargins = .init(top: 8, leading: 20, bottom: 8, trailing: 20)
+    content.backgroundColor = .systemOrange.withAlphaComponent(0.2)
+    return content
   }
 
 }
