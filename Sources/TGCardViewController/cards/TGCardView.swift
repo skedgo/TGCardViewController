@@ -389,7 +389,7 @@ public class TGCardView: TGCornerView, TGPreferrableView {
   /// hard edge along the bottom of the title, like under a sheet's navigation
   /// bar with a hard scroll edge effect
   private func updateScrollEdgeEffect() {
-    guard #available(iOS 26.0, *) else { return }
+    guard #available(iOS 26.0, visionOS 26.0, *) else { return }
     
     let scrollView = (owningCard?.title.usesScrollEdgeEffect ?? false) ? contentScrollView : nil
     guard let placeholder = titleViewPlaceholder, let scrollView else {
@@ -415,7 +415,7 @@ public class TGCardView: TGCornerView, TGPreferrableView {
   /// Shows the scroll edge effect only once content scrolls under the title,
   /// so that the title sits on the card's own background while at the top
   private func updateScrollEdgeEffectVisibility() {
-    guard #available(iOS 26.0, *), scrollEdgeInteraction != nil, let scrollView = contentScrollView else { return }
+    guard #available(iOS 26.0, visionOS 26.0, *), scrollEdgeInteraction != nil, let scrollView = contentScrollView else { return }
 
     let isScrolled = scrollView.contentOffset.y > 0.5 - scrollView.adjustedContentInset.top
     if scrollView.topEdgeEffect.isHidden == isScrolled {

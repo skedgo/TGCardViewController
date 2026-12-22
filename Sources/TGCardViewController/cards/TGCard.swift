@@ -71,7 +71,7 @@ open class TGCard: UIResponder, TGPreferrableView {
     /// the title. On iOS 26 and later, for the default title.
     var usesScrollEdgeEffect: Bool {
       guard case .default = self else { return false }
-      if #available(iOS 26.0, *) {
+      if #available(iOS 26.0, visionOS 26.0, *) {
         return true
       } else {
         return false
