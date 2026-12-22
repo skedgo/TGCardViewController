@@ -25,14 +25,35 @@ public struct TGCardStyle {
     } else {
       return .boldSystemFont(ofSize: 17)
     }
-  }()
+  }() {
+    didSet { hasCustomTitleFont = true }
+  }
 
   /// Font to use for the title when the header also has a subtitle. Defaults
   /// to the bold Title 2 text style on iOS 26 and later, like a sheet's
-  /// navigation bar with a subtitle, and to `nil` before.
+  /// navigation bar with a subtitle, and to `nil` before, or when `titleFont`
+  /// is customised.
   ///
   /// When `nil`, the title uses `titleFont` with or without a subtitle.
-  public var titleFontWithSubtitle: UIFont? = {
+  public var titleFontWithSubtitle: UIFont? {
+    get {
+      switch subtitledTitleFont {
+      case .automatic: return hasCustomTitleFont ? nil : Self.defaultTitleFontWithSubtitle
+      case .custom(let font): return font
+      }
+    }
+    set { subtitledTitleFont = .custom(newValue) }
+  }
+
+  private enum SubtitledTitleFont {
+    case automatic
+    case custom(UIFont?)
+  }
+
+  private var subtitledTitleFont = SubtitledTitleFont.automatic
+  private var hasCustomTitleFont = false
+
+  private static var defaultTitleFontWithSubtitle: UIFont? {
     if #available(iOS 26.0, *) {
       if let descriptor = UIFontDescriptor.preferredFontDescriptor(withTextStyle: .title2).withSymbolicTraits(.traitBold) {
         return UIFont(descriptor: descriptor, size: descriptor.pointSize)
@@ -42,7 +63,7 @@ public struct TGCardStyle {
     } else {
       return nil
     }
-  }()
+  }
 
   /// Title colour, defaults to system label color
   public var titleTextColor: UIColor = .label
