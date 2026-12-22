@@ -1925,7 +1925,7 @@ extension TGCardViewController {
       scrollView.refreshControl == nil
       else { return }
     
-    let negativity = scrollView.contentOffset.y + scrollView.contentInset.top
+    let negativity = scrollView.offsetFromTop
     
     switch (negativity, recogniser.state) {
     case (0 ..< CGFloat.infinity, _):
@@ -2773,9 +2773,7 @@ extension TGCardViewController: UIGestureRecognizerDelegate {
     
     let y = cardWrapperDesiredTopConstraint.constant
 
-    // How far the content is scrolled from its top, which is at a negative
-    // offset when the content scrolls under the title
-    let scrollOffset = scrollView.contentOffset.y + scrollView.contentInset.top
+    let scrollOffset = scrollView.offsetFromTop
 
     switch (y, scrollOffset, direction, swipeHorizontally) {
     case (collapsedMinY, _, _, _), (peakY, _, _, _):
@@ -2815,6 +2813,18 @@ extension TGCardViewController: UIGestureRecognizerDelegate {
     } else {
       return false
     }
+  }
+  
+}
+
+extension UIScrollView {
+  
+  /// How far the content is scrolled from its top, which is at a negative
+  /// offset when the content scrolls under the title. Exactly 0 at the top,
+  /// where rounding can leave the offset slightly off the inset.
+  var offsetFromTop: CGFloat {
+    let offset = contentOffset.y + contentInset.top
+    return abs(offset) <= 0.5 ? 0 : offset
   }
   
 }
