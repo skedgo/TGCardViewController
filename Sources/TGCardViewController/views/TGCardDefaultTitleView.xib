@@ -84,6 +84,9 @@
                 <outlet property="topLevelStack" destination="aGT-dg-RIi" id="Xq9-MX-G9p"/>
                 <outlet property="topLevelStackBottomSpace" destination="ywe-xA-MpW" id="B3O-uz-rRQ"/>
                 <outlet property="topLevelTopConstraint" destination="9w7-TT-cIe" id="7Rx-LC-ZX7"/>
+                <outlet property="dismissButtonTopConstraint" destination="aF1-ZT-JEs" id="Tq3-Xb-a1C"/>
+                <outlet property="labelStackTopConstraint" destination="fyp-hc-jXl" id="Tq3-Xb-a2C"/>
+                <outlet property="labelStackBottomConstraint" destination="NWx-7D-iX8" id="Tq3-Xb-a3C"/>
             </connections>
             <point key="canvasLocation" x="13.5" y="-184"/>
         </view>

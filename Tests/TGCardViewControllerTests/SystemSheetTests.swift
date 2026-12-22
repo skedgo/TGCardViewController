@@ -104,6 +104,37 @@ struct SystemSheetTests {
     #expect(controller.mapEdgePadding(for: .collapsed) == padding)
   }
 
+  /// When a sheet moves to another height, UIKit first lays out its content, and
+  /// only then moves and scales the sheet to float above the bottom edge
+  @Test func mapFollowsSheetThatMovesAfterItsLayout() async throws {
+    let controller = makeCardController(rootCard: TGPlainCard(title: "Title", contentView: UIView(), mapManager: TGMapManager(), initialPosition: .peaking))
+    controller.presentationStyle = .embedded
+    let window = show(controller)
+    defer { window.isHidden = true }
+    try await settle()
+
+    // The sheet doesn't get onto the screen in tests, so put a stand-in there
+    let host = TGSheetHostViewController(cardController: controller, risesIntoPlace: false)
+    let sheet = UIView(frame: window.bounds.divided(atDistance: 400, from: .maxYEdge).slice)
+    host.view.frame = sheet.bounds
+    host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    sheet.addSubview(host.view)
+    window.addSubview(sheet)
+    controller.sheetHost = host
+    sheet.layoutIfNeeded()
+
+    UIView.animate(withDuration: 0.3) {
+      sheet.frame = window.bounds.divided(atDistance: 100, from: .maxYEdge).slice
+      sheet.layoutIfNeeded()
+      sheet.transform = CGAffineTransform(translationX: 0, y: -20)
+    }
+    try await settle()
+
+    let sheetTop = host.view.convert(host.view.bounds, to: controller.view).minY
+    let mapBottom = controller.cardWrapperDesiredTopConstraint.constant + controller.headerView.frame.maxY
+    #expect(abs(mapBottom - sheetTop) < 1)
+  }
+
   // MARK: - Floating card toolbar
 
   /// A collapsed sheet only has room for the card's title, which the items would cover
@@ -158,11 +189,12 @@ struct SystemSheetTests {
     override var sheetFrameBesideMap: CGRect? { besideFrame }
   }
 
-  /// A one-line title, then a title with a subtitle
+  /// A one-line title, then a two-line title with a subtitle, which makes it
+  /// taller than the close button, too
   private func makePageCard(initialPosition: TGCardPosition) -> TGPageCard {
     let cards = [
       TGPlainCard(title: "One line", contentView: UIView(), mapManager: TGMapManager()),
-      TGPlainCard(title: "Two lines", subtitle: "With a subtitle", contentView: UIView(), mapManager: TGMapManager()),
+      TGPlainCard(title: "Two\nlines", subtitle: "With a subtitle", contentView: UIView(), mapManager: TGMapManager()),
     ]
     return TGPageCard(cards: cards, includeHeader: false, initialPosition: initialPosition)
   }

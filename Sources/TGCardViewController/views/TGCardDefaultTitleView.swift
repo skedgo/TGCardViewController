@@ -26,16 +26,23 @@ class TGCardDefaultTitleView: UIView, TGPreferrableView {
   // edge is exposed, so that we can allow the accessory
   // view to set its desired spacing.
   @IBOutlet private weak var topLevelStackBottomSpace: NSLayoutConstraint!
-  
+
+  // Align the top of the close button with the title's, and the labels with
+  // the top and bottom of the row they share with the close button
+  @IBOutlet private weak var dismissButtonTopConstraint: NSLayoutConstraint!
+  @IBOutlet private weak var labelStackTopConstraint: NSLayoutConstraint!
+  @IBOutlet private weak var labelStackBottomConstraint: NSLayoutConstraint!
+
   override func awakeFromNib() {
     super.awakeFromNib()
-    
+
     if #available(iOS 26.0, *) {
-      topLevelTopConstraint.constant = 0
-      labelStackLeadingConstraint.constant = 22
-      innerTrailingConstraint.constant = 37 // 9 pixels extra space to the side
-      
-      titleLabel.heightAnchor.constraint(greaterThanOrEqualToConstant: 32).isActive = true
+      // Like a sheet's navigation bar with an inline large title: 20 pt
+      // margins, and the title and subtitle centred on the close button
+      topLevelTopConstraint.constant = 4 // 20 pt below the sheet's top edge
+      labelStackLeadingConstraint.constant = 20
+      innerTrailingConstraint.constant = 20 + TGVerticalBarItemsView.itemSize / 2
+      centreLabelsOnDismissButton()
     } else {
       topLevelTopConstraint.constant = 8
       labelStackLeadingConstraint.constant = 16
@@ -54,7 +61,33 @@ class TGCardDefaultTitleView: UIView, TGPreferrableView {
     heightConstraint.priority = .defaultHigh
     heightConstraint.isActive = true
   }
-  
+
+  /// Centres the title and subtitle vertically on the close button, while
+  /// they're shorter than it. Taller ones, such as a title wrapping onto
+  /// several lines, keep the close button level with their top.
+  private func centreLabelsOnDismissButton() {
+    guard let row = labelStack.superview else { return }
+
+    NSLayoutConstraint.deactivate([dismissButtonTopConstraint, labelStackTopConstraint, labelStackBottomConstraint])
+
+    let centre = dismissButton.centerYAnchor.constraint(equalTo: labelStack.centerYAnchor)
+    centre.priority = .defaultHigh
+    let rowHugsLabels = row.bottomAnchor.constraint(equalTo: labelStack.bottomAnchor)
+    rowHugsLabels.priority = .defaultLow
+    let rowHugsButton = row.bottomAnchor.constraint(equalTo: dismissButton.bottomAnchor)
+    rowHugsButton.priority = .defaultLow
+
+    NSLayoutConstraint.activate([
+      dismissButton.topAnchor.constraint(equalTo: row.topAnchor),
+      dismissButton.topAnchor.constraint(lessThanOrEqualTo: labelStack.topAnchor),
+      labelStack.bottomAnchor.constraint(lessThanOrEqualTo: row.bottomAnchor),
+      dismissButton.bottomAnchor.constraint(lessThanOrEqualTo: row.bottomAnchor),
+      centre,
+      rowHugsLabels,
+      rowHugsButton,
+    ])
+  }
+
   var preferredView: UIView? {
     titleLabel ?? subtitleLabel
   }
@@ -123,7 +156,8 @@ class TGCardDefaultTitleView: UIView, TGPreferrableView {
 
   private func configure(title: String, subtitle: String?, style: TGCardStyle, isInitial: Bool) {
     titleLabel.text = title
-    titleLabel.font = style.titleFont
+    let hasSubtitle = !(subtitle?.isEmpty ?? true)
+    titleLabel.font = hasSubtitle ? (style.titleFontWithSubtitle ?? style.titleFont) : style.titleFont
     titleLabel.textColor = style.titleTextColor
     
     subtitleLabel.text = subtitle

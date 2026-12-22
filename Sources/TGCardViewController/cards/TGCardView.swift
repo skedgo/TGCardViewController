@@ -51,6 +51,7 @@ public class TGCardView: TGCornerView, TGPreferrableView {
     didSet {
       contentScrollViewObservation = contentScrollView?
         .observe(\UIScrollView.contentOffset) { [weak self] scrollView, _ in
+          self?.updateScrollEdgeEffectVisibility()
           guard scrollView.isScrollEnabled else { return }
           let scrollOffset = scrollView.contentOffset.y
           
@@ -65,6 +66,7 @@ public class TGCardView: TGCornerView, TGPreferrableView {
           let actualOffset = scrollView.transform.ty < 0 ? 0 : scrollOffset
           self?.showSeparator(actualOffset > 0, offset: actualOffset)
       }
+      updateScrollEdgeEffect()
     }
   }
   
@@ -132,17 +134,21 @@ public class TGCardView: TGCornerView, TGPreferrableView {
     let previous = laidOutHeaderHeight
     // Before telling the controller, which can lay this out again
     laidOutHeaderHeight = height
-    guard let previous, abs(height - previous) > 0.5 else { return }
-    
-    if let card = owningCard, card.title.isExtended, !card.autoIgnoreContentInset, let scrollView = contentScrollView {
-      // Content that's scrolled to its top stays right below the title
-      let isAtTop = scrollView.contentOffset.y <= 0.5 - scrollView.contentInset.top
+    let didChange = previous.map { abs(height - $0) > 0.5 } ?? true
+    guard didChange else { return }
+
+    if let card = owningCard, card.title.isExtended, !card.autoIgnoreContentInset, let scrollView = contentScrollView,
+       abs(scrollView.contentInset.top - height) > 0.5 {
+      // Content starts right below the title, and when it's scrolled to its
+      // top, it stays there as the title changes height
+      let isAtTop = previous == nil || scrollView.contentOffset.y <= 0.5 - scrollView.contentInset.top
       scrollView.contentInset.top = height
       if isAtTop {
         scrollView.contentOffset.y = -height
       }
     }
-    
+
+    guard previous != nil else { return }
     owningCard?.controller?.cardViewDidChangeHeaderHeight(self)
   }
   
@@ -252,6 +258,8 @@ public class TGCardView: TGCornerView, TGPreferrableView {
       
       self.titleView = titleView
     }
+    
+    updateScrollEdgeEffect()
     
     // Apply custom styling
     applyStyling(card.style)
@@ -373,6 +381,48 @@ public class TGCardView: TGCornerView, TGPreferrableView {
     }
   }
   
+  // MARK: - Scroll edge effect
+  
+  private var scrollEdgeInteraction: UIInteraction?
+  
+  /// Lets content that scrolls under the title disappear behind it, with a
+  /// hard edge along the bottom of the title, like under a sheet's navigation
+  /// bar with a hard scroll edge effect
+  private func updateScrollEdgeEffect() {
+    guard #available(iOS 26.0, visionOS 26.0, *) else { return }
+    
+    let scrollView = (owningCard?.title.usesScrollEdgeEffect ?? false) ? contentScrollView : nil
+    guard let placeholder = titleViewPlaceholder, let scrollView else {
+      if let scrollEdgeInteraction {
+        scrollEdgeInteraction.view?.removeInteraction(scrollEdgeInteraction)
+        self.scrollEdgeInteraction = nil
+      }
+      return
+    }
+    
+    let interaction = (scrollEdgeInteraction as? UIScrollEdgeElementContainerInteraction) ?? {
+      let interaction = UIScrollEdgeElementContainerInteraction()
+      interaction.edge = .top
+      placeholder.addInteraction(interaction)
+      scrollEdgeInteraction = interaction
+      return interaction
+    }()
+    interaction.scrollView = scrollView
+    scrollView.topEdgeEffect.style = .hard
+    updateScrollEdgeEffectVisibility()
+  }
+
+  /// Shows the scroll edge effect only once content scrolls under the title,
+  /// so that the title sits on the card's own background while at the top
+  private func updateScrollEdgeEffectVisibility() {
+    guard #available(iOS 26.0, visionOS 26.0, *), scrollEdgeInteraction != nil, let scrollView = contentScrollView else { return }
+
+    let isScrolled = scrollView.contentOffset.y > 0.5 - scrollView.adjustedContentInset.top
+    if scrollView.topEdgeEffect.isHidden == isScrolled {
+      scrollView.topEdgeEffect.isHidden = !isScrolled
+    }
+  }
+  
   // MARK: - Managing Appearance
   
   func applyStyling(_ style: TGCardStyle) {
@@ -400,7 +450,8 @@ public class TGCardView: TGCornerView, TGPreferrableView {
   
   func showSeparator(_ show: Bool, offset: CGFloat) {
     if let owningCard, owningCard.shouldToggleSeparator(show: show, offset: offset) {
-      contentSeparator?.isHidden = forceHideSeparator ? true : !show
+      // With the scroll edge effect, content fades out under the title instead
+      contentSeparator?.isHidden = forceHideSeparator || owningCard.title.usesScrollEdgeEffect ? true : !show
       
     } else if let owningCard, owningCard.title.isExtended, owningCard.autoIgnoreContentInset, let contentScrollView, contentScrollView.isDecelerating, offset < 0 {
       // This handles the case where you fling the content down further than the

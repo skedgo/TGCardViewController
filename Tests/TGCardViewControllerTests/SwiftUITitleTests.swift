@@ -54,6 +54,33 @@ struct SwiftUITitleTests {
     #expect(abs(scrollView.contentOffset.y + cardView.headerHeight) < 1)
   }
 
+  // MARK: - Short content
+
+  /// However tall the title is, content shorter than the card fills the space
+  /// below it, without scrolling
+  @Test(arguments: [1, 5])
+  func shortContentFillsSpaceBelowTitle(rows: Int) async throws {
+    let model = TitleModel()
+    model.rows = rows
+    let controller = makeCardController(rootCard: TGPlainCard(
+      title: .customExtended(Title(model: model)),
+      contentView: UIView(),
+      mapManager: TGMapManager(),
+      initialPosition: .extended
+    ))
+    let window = show(controller)
+    defer { window.isHidden = true }
+    try await settle()
+
+    let scrollView = try #require(controller.topCardView?.contentScrollView)
+    #expect(abs(scrollView.contentSize.height - visibleHeight(of: scrollView)) < 1)
+
+    model.rows += 2
+    try await settle()
+
+    #expect(abs(scrollView.contentSize.height - visibleHeight(of: scrollView)) < 1)
+  }
+
   // MARK: - Collapsed height
 
   @Test func collapsedHeightBalancesDeclaredTitleHeight() async throws {
@@ -107,14 +134,22 @@ struct SwiftUITitleTests {
   /// With embedded cards, as a sheet doesn't get onto the screen in tests,
   /// and so doesn't lay out by itself
   private func makeCardController(title: TGCard.CardTitle) -> TGCardViewController {
-    let controller = TGCardViewController(nibName: "TGCardViewController", bundle: TGCardViewController.bundle)
-    controller.presentationStyle = .embedded
-    controller.rootCard = TGTableCard(
+    makeCardController(rootCard: TGTableCard(
       title: title,
       mapManager: TGMapManager(),
       initialPosition: .peaking
-    )
+    ))
+  }
+
+  private func makeCardController(rootCard: TGCard) -> TGCardViewController {
+    let controller = TGCardViewController(nibName: "TGCardViewController", bundle: TGCardViewController.bundle)
+    controller.presentationStyle = .embedded
+    controller.rootCard = rootCard
     return controller
+  }
+
+  private func visibleHeight(of scrollView: UIScrollView) -> CGFloat {
+    scrollView.bounds.inset(by: scrollView.adjustedContentInset).height
   }
 
   private func show(_ root: UIViewController) -> UIWindow {

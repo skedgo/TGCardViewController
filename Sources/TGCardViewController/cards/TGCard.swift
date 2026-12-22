@@ -57,10 +57,24 @@ open class TGCard: UIResponder, TGPreferrableView {
     /// when appropriate.
     case none
     
+    /// Whether the card's content scrolls under the title
     var isExtended: Bool {
       switch self {
       case .customExtended: return true
-      case .default, .custom, .none: return false
+      case .default: return usesScrollEdgeEffect
+      case .custom, .none: return false
+      }
+    }
+
+    /// Whether content that scrolls under the title fades out behind it, like
+    /// under a sheet's navigation bar, rather than a separator showing below
+    /// the title. On iOS 26 and later, for the default title.
+    var usesScrollEdgeEffect: Bool {
+      guard case .default = self else { return false }
+      if #available(iOS 26.0, visionOS 26.0, *) {
+        return true
+      } else {
+        return false
       }
     }
   }
@@ -102,15 +116,24 @@ open class TGCard: UIResponder, TGPreferrableView {
 #else
       config = .glass()
 #endif
+      // Like the close button the system puts in a sheet's navigation bar,
+      // `UIBarButtonItem(systemItem: .close)`: a 17 pt "xmark" centred in a
+      // 44 pt glass circle
       config.title = nil
       config.image = UIImage(systemName: "xmark")
       config.imagePlacement = .all
-      config.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 22, weight: .medium)
+      config.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 17, weight: .medium)
       config.imagePadding = 0
-      config.contentInsets = .init(top: 10, leading: 10, bottom: 10, trailing: 10)
+      // The image view, with the symbol's padding, is about 22 pt square, so
+      // this makes the button 44 pt without constraints
+      config.contentInsets = .init(top: 11, leading: 11, bottom: 11, trailing: 11)
       config.cornerStyle = .capsule
       
       button.configuration = config
+      // Some title views align the button's content to the top, which would
+      // push the glyph off-centre whenever the button is taller than it
+      button.contentHorizontalAlignment = .center
+      button.contentVerticalAlignment = .center
       
     } else {
       let image = TGCardStyleKit.imageOfCardCloseIcon(
@@ -315,8 +338,14 @@ open class TGCard: UIResponder, TGPreferrableView {
   ///   - cardView: The card view that got built
   ///   - headerView: The header view, typically used by `TGPageCard`.
   open func didBuild(cardView: TGCardView?, headerView: TGHeaderView?) {
-    if title.isExtended, let cardView {
-      cardView.contentScrollView?.contentInset.top = autoIgnoreContentInset ? 0 : cardView.headerHeight
+    if title.isExtended, let cardView, let scrollView = cardView.contentScrollView {
+      // Content starts right below the title, which it can then scroll under
+      let isAtTop = scrollView.contentOffset.y <= 0.5 - scrollView.contentInset.top
+      let inset = autoIgnoreContentInset ? 0 : cardView.headerHeight
+      scrollView.contentInset.top = inset
+      if isAtTop {
+        scrollView.contentOffset.y = -inset
+      }
     }
   }
   

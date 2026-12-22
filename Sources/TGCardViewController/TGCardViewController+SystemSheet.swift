@@ -1240,6 +1240,27 @@ extension TGCardViewController {
     view.layoutIfNeeded()
     
     syncVerticalBarItems(sheetTop: sheetTop)
+    
+    // UIKit only moves and scales the sheet to where it floats after laying it
+    // out, which doesn't lay it out again, so look again once that's done
+    let duration = UIView.inheritedAnimationDuration
+    if duration > 0 {
+      DispatchQueue.main.async { [weak self] in
+        self?.followSheetAfterLayout(duration: duration)
+      }
+    }
+  }
+  
+  /// Catches up with where the sheet is going, if it moved since it was laid out
+  private func followSheetAfterLayout(duration: TimeInterval) {
+    guard let host = sheetHost, host.view.window != nil, sheetFrameBesideMap == nil else { return }
+    
+    let y = host.view.convert(host.view.bounds, to: view).minY - max(0, headerView.frame.maxY)
+    guard abs(cardWrapperDesiredTopConstraint.constant - y) > 0.5 else { return }
+    
+    UIView.animate(withDuration: duration, delay: 0, usingSpringWithDamping: 1, initialSpringVelocity: 0, options: [.beginFromCurrentState, .allowUserInteraction]) {
+      self.sheetHostDidLayoutSubviews()
+    }
   }
   
   /// Like the classic card does while dragging, fade the card's content from
