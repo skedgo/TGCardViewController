@@ -39,6 +39,11 @@ class TGPlainCardView: TGCardView {
     }
     
     if card.title.isExtended {
+      (contentScrollView as? TGPlainCardScrollView)?.onInsetChange = { [weak self] insets in
+        // Content that's shorter than the card fills what the insets leave,
+        // rather than scrolling
+        self?.contentViewHeightEqualToSuperviewHeightConstraint.constant = -1 * (insets.top + insets.bottom)
+      }
       contentScrollView?.contentInset.top = adjustment
     } else {
       contentViewHeightEqualToSuperviewHeightConstraint.constant = -1*adjustment
@@ -77,6 +82,19 @@ class TGPlainCardView: TGCardView {
       NSLayoutConstraint.deactivate(contentSafeAreaConstraints)
       NSLayoutConstraint.activate(contentEdgeConstraints)
     }
+  }
+
+}
+
+/// The scroll view of a plain card whose content scrolls under the title. Its
+/// insets change with the title's height, the card's position and the safe area.
+class TGPlainCardScrollView: UIScrollView {
+
+  var onInsetChange: ((UIEdgeInsets) -> Void)?
+
+  override func adjustedContentInsetDidChange() {
+    super.adjustedContentInsetDidChange()
+    onInsetChange?(adjustedContentInset)
   }
 
 }
