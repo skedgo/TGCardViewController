@@ -52,6 +52,7 @@ struct SwiftUITitleTests {
     #expect(cardView.headerHeight > before)
     #expect(abs(scrollView.contentInset.top - cardView.headerHeight) < 1)
     #expect(abs(scrollView.contentOffset.y + cardView.headerHeight) < 1)
+    #expect(abs(scrollView.verticalScrollIndicatorInsets.top - cardView.headerHeight) < 1)
   }
 
   // MARK: - Short content

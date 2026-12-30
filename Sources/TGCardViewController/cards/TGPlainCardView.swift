@@ -44,7 +44,7 @@ class TGPlainCardView: TGCardView {
         // rather than scrolling
         self?.contentViewHeightEqualToSuperviewHeightConstraint.constant = -1 * (insets.top + insets.bottom)
       }
-      contentScrollView?.contentInset.top = adjustment
+      contentScrollView?.titleInset = adjustment
     } else {
       contentViewHeightEqualToSuperviewHeightConstraint.constant = -1*adjustment
     }

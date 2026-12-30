@@ -59,6 +59,30 @@ struct CustomTitleTests {
     #expect(abs(scrollView.contentSize.height - visibleHeight) < 1)
   }
 
+  /// The scroll indicator covers the content, so it starts where that does
+  @Test(arguments: [TitleKind.standard, .uiKit, .swiftUI], [false, true])
+  func scrollIndicatorStartsBelowTitle(kind: TitleKind, isPlain: Bool) async throws {
+    // Before iOS 26, content only scrolls under a SwiftUI title
+    if #unavailable(iOS 26.0), kind != .swiftUI { return }
+
+    let card: TGCard
+    if isPlain {
+      card = TGPlainCard(title: makeTitle(kind), contentView: UIView(), mapManager: TGMapManager(), initialPosition: .extended)
+    } else {
+      card = TGTableCard(title: makeTitle(kind), mapManager: TGMapManager(), initialPosition: .peaking)
+    }
+    let controller = makeCardController(rootCard: card)
+    let window = show(controller)
+    defer { window.isHidden = true }
+    try await settle()
+
+    let cardView = try #require(controller.topCardView)
+    let scrollView = try #require(cardView.contentScrollView)
+    #expect(cardView.headerHeight > 0)
+    #expect(abs(scrollView.verticalScrollIndicatorInsets.top - scrollView.contentInset.top) < 1)
+    #expect(abs(scrollView.verticalScrollIndicatorInsets.top - cardView.headerHeight) < 1)
+  }
+
   // MARK: - Scroll edge effect
 
   @Test(arguments: [TitleKind.uiKit, .swiftUI])
@@ -100,6 +124,7 @@ struct CustomTitleTests {
   // MARK: - Helpers
 
   enum TitleKind {
+    case standard
     case uiKit
     case swiftUI
   }
@@ -108,6 +133,7 @@ struct CustomTitleTests {
 
   private func makeTitle(_ kind: TitleKind) -> TGCard.CardTitle {
     switch kind {
+    case .standard: return .default("Title")
     case .uiKit: return .custom(makeTitleView())
     case .swiftUI: return .customView(Color.clear.frame(height: Self.titleHeight))
     }

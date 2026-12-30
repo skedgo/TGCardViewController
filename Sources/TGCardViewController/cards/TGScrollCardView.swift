@@ -81,7 +81,7 @@ public class TGScrollCardView: TGCardView {
     contentScrollView = scrollView
     
     if card.title.isExtended {
-      scrollView.contentInset.top = card.autoIgnoreContentInset ? 0 : headerHeight
+      scrollView.titleInset = card.autoIgnoreContentInset ? 0 : headerHeight
     }
   }
   

@@ -352,7 +352,7 @@ open class TGCard: UIResponder, TGPreferrableView {
       // Content starts right below the title, which it can then scroll under
       let isAtTop = scrollView.contentOffset.y <= 0.5 - scrollView.contentInset.top
       let inset = autoIgnoreContentInset ? 0 : cardView.headerHeight
-      scrollView.contentInset.top = inset
+      scrollView.titleInset = inset
       if isAtTop {
         scrollView.contentOffset.y = -inset
       }
@@ -363,7 +363,7 @@ open class TGCard: UIResponder, TGPreferrableView {
     didSet {
       guard autoIgnoreContentInset != oldValue, title.isExtended, let cardView, let scrollView = cardView.contentScrollView else { return }
       
-      scrollView.contentInset.top = autoIgnoreContentInset ? 0 : cardView.headerHeight
+      scrollView.titleInset = autoIgnoreContentInset ? 0 : cardView.headerHeight
       scrollView.contentOffset.y = autoIgnoreContentInset ? 0 : cardView.headerHeight * -1
       cardView.showSeparator(true, offset: scrollView.contentOffset.y)
     }

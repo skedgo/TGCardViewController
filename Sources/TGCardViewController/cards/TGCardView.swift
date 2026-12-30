@@ -142,7 +142,7 @@ public class TGCardView: TGCornerView, TGPreferrableView {
       // Content starts right below the title, and when it's scrolled to its
       // top, it stays there as the title changes height
       let isAtTop = previous == nil || scrollView.contentOffset.y <= 0.5 - scrollView.contentInset.top
-      scrollView.contentInset.top = height
+      scrollView.titleInset = height
       if isAtTop {
         scrollView.contentOffset.y = -height
       }
