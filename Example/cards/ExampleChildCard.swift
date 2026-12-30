@@ -26,7 +26,7 @@ class ExampleChildCard : TGPlainCard {
     self.contentHost = contentHost
     
     super.init(
-      title: .customExtended(TitleView(handler: handler)),
+      title: .customView(TitleView(handler: handler)),
       contentView: contentHost.view,
       mapManager: TGMapManager.sydney
     )

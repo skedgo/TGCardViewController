@@ -142,7 +142,7 @@ public class TGCardView: TGCornerView, TGPreferrableView {
       // Content starts right below the title, and when it's scrolled to its
       // top, it stays there as the title changes height
       let isAtTop = previous == nil || scrollView.contentOffset.y <= 0.5 - scrollView.contentInset.top
-      scrollView.contentInset.top = height
+      scrollView.titleInset = height
       if isAtTop {
         scrollView.contentOffset.y = -height
       }
@@ -238,7 +238,7 @@ public class TGCardView: TGCornerView, TGPreferrableView {
         titleView = view
         customDismissButton = button
         
-      case .customExtended(let view, let collapsedHeight):
+      case .customView(let view, let collapsedHeight):
         let titleHost = UIHostingController(rootView: AnyView(view))
         // Otherwise the title keeps the height of its first content
         titleHost.sizingOptions = .intrinsicContentSize
@@ -385,10 +385,10 @@ public class TGCardView: TGCornerView, TGPreferrableView {
   
   private var scrollEdgeInteraction: UIInteraction?
   
-  /// Lets content that scrolls under the title disappear behind it, with a
-  /// hard edge along the bottom of the title, like under a sheet's navigation
-  /// bar with a hard scroll edge effect
-  private func updateScrollEdgeEffect() {
+  /// Lets content that scrolls under the title disappear behind it, by default
+  /// with a hard edge along the bottom of the title, like under a sheet's
+  /// navigation bar with a hard scroll edge effect
+  func updateScrollEdgeEffect() {
     guard #available(iOS 26.0, visionOS 26.0, *) else { return }
     
     let scrollView = (owningCard?.title.usesScrollEdgeEffect ?? false) ? contentScrollView : nil
@@ -408,7 +408,10 @@ public class TGCardView: TGCornerView, TGPreferrableView {
       return interaction
     }()
     interaction.scrollView = scrollView
-    scrollView.topEdgeEffect.style = .hard
+    switch owningCard?.titleScrollEdgeStyle ?? .hard {
+    case .hard: scrollView.topEdgeEffect.style = .hard
+    case .soft: scrollView.topEdgeEffect.style = .soft
+    }
     updateScrollEdgeEffectVisibility()
   }
 

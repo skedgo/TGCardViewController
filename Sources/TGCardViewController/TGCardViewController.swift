@@ -2827,6 +2827,16 @@ extension UIScrollView {
     return abs(offset) <= 0.5 ? 0 : offset
   }
   
+  /// Where the content starts when it scrolls under the title, which is also
+  /// where the scroll indicator starts, as that only follows the safe area
+  var titleInset: CGFloat {
+    get { contentInset.top }
+    set {
+      contentInset.top = newValue
+      verticalScrollIndicatorInsets.top = newValue
+    }
+  }
+  
 }
 
 

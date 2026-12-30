@@ -20,7 +20,7 @@ struct SwiftUITitleTests {
 
   @Test func headerGrowsWithTitle() async throws {
     let model = TitleModel()
-    let controller = makeCardController(title: .customExtended(Title(model: model)))
+    let controller = makeCardController(title: .customView(Title(model: model)))
     let window = show(controller)
     defer { window.isHidden = true }
     try await settle()
@@ -37,7 +37,7 @@ struct SwiftUITitleTests {
 
   @Test func contentStartsBelowGrownTitle() async throws {
     let model = TitleModel()
-    let controller = makeCardController(title: .customExtended(Title(model: model)))
+    let controller = makeCardController(title: .customView(Title(model: model)))
     let window = show(controller)
     defer { window.isHidden = true }
     try await settle()
@@ -52,6 +52,7 @@ struct SwiftUITitleTests {
     #expect(cardView.headerHeight > before)
     #expect(abs(scrollView.contentInset.top - cardView.headerHeight) < 1)
     #expect(abs(scrollView.contentOffset.y + cardView.headerHeight) < 1)
+    #expect(abs(scrollView.verticalScrollIndicatorInsets.top - cardView.headerHeight) < 1)
   }
 
   // MARK: - Short content
@@ -63,7 +64,7 @@ struct SwiftUITitleTests {
     let model = TitleModel()
     model.rows = rows
     let controller = makeCardController(rootCard: TGPlainCard(
-      title: .customExtended(Title(model: model)),
+      title: .customView(Title(model: model)),
       contentView: UIView(),
       mapManager: TGMapManager(),
       initialPosition: .extended
@@ -86,7 +87,7 @@ struct SwiftUITitleTests {
   @Test func collapsedHeightBalancesDeclaredTitleHeight() async throws {
     let model = TitleModel()
     model.rows = 3
-    let controller = makeCardController(title: .customExtended(Title(model: model), collapsedHeight: Title.rowHeight))
+    let controller = makeCardController(title: .customView(Title(model: model), collapsedHeight: Title.rowHeight))
     let window = show(controller)
     defer { window.isHidden = true }
     try await settle()
@@ -100,7 +101,7 @@ struct SwiftUITitleTests {
 
   @Test func collapsedHeightStaysWithinHeader() async throws {
     let model = TitleModel()
-    let controller = makeCardController(title: .customExtended(Title(model: model), collapsedHeight: 3 * Title.rowHeight))
+    let controller = makeCardController(title: .customView(Title(model: model), collapsedHeight: 3 * Title.rowHeight))
     let window = show(controller)
     defer { window.isHidden = true }
     try await settle()

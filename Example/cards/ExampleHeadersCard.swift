@@ -112,7 +112,7 @@ private extension HeaderVariant {
     ]
 
     if #available(iOS 16.0, *) {
-      variants.append(HeaderVariant(title: "SwiftUI title", detail: ".customExtended(view)") {
+      variants.append(HeaderVariant(title: "SwiftUI title", detail: ".customView(view)") {
         ExampleChildCard()
       })
     }
