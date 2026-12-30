@@ -41,36 +41,46 @@ open class TGCard: UIResponder, TGPreferrableView {
     /// make sure to add a way to dismiss this card and call `controller?.pop()`
     /// when appropriate. You can use `TGCard.closeButtonImage` if you want to
     /// use the default style.
+    ///
+    /// On iOS 26 and later, the card's content scrolls under the title, so
+    /// give the title a clear background.
     case custom(UIView, dismissButton: UIButton? = nil)
     
-    /// A SwiftUI title that the card's content scrolls under. The header
-    /// follows the title's height, also when that changes later.
+    /// A customised SwiftUI title of your choosing. The header follows the
+    /// title's height, also when that changes later. The card's content
+    /// scrolls under it, also before iOS 26.
     ///
     /// Provide `collapsedHeight` for how much of the title, from its top,
     /// shows when the card is collapsed in a system sheet; the sheet then adds
     /// as much space below that as there is above the title. Without it, the
     /// card looks for what the title draws, which it can't find for most
     /// SwiftUI views.
-    case customExtended(any View, collapsedHeight: CGFloat? = nil)
+    case customView(any View, collapsedHeight: CGFloat? = nil)
     
     /// No title at all. Make sure to call `controller?.pop()`
     /// when appropriate.
     case none
     
-    /// Whether the card's content scrolls under the title
+    @available(*, deprecated, renamed: "customView(_:collapsedHeight:)")
+    public static func customExtended(_ view: any View, collapsedHeight: CGFloat? = nil) -> CardTitle {
+      .customView(view, collapsedHeight: collapsedHeight)
+    }
+    
+    /// Whether the card's content scrolls under the title. On iOS 26 and
+    /// later, for every title; before that, only for a SwiftUI title.
     var isExtended: Bool {
       switch self {
-      case .customExtended: return true
-      case .default: return usesScrollEdgeEffect
-      case .custom, .none: return false
+      case .customView: return true
+      case .default, .custom: return usesScrollEdgeEffect
+      case .none: return false
       }
     }
 
     /// Whether content that scrolls under the title fades out behind it, like
     /// under a sheet's navigation bar, rather than a separator showing below
-    /// the title. On iOS 26 and later, for the default title.
+    /// the title. On iOS 26 and later, for every title.
     var usesScrollEdgeEffect: Bool {
-      guard case .default = self else { return false }
+      if case .none = self { return false }
       if #available(iOS 26.0, visionOS 26.0, *) {
         return true
       } else {
@@ -357,6 +367,21 @@ open class TGCard: UIResponder, TGPreferrableView {
       scrollView.contentOffset.y = autoIgnoreContentInset ? 0 : cardView.headerHeight * -1
       cardView.showSeparator(true, offset: scrollView.contentOffset.y)
     }
+  }
+  
+  /// How content looks where it scrolls under the title
+  public enum TitleScrollEdgeStyle {
+    /// Content disappears behind the title, with a dividing line along its
+    /// bottom, like under a navigation bar
+    case hard
+    
+    /// Content fades out under the title, like under a floating bar
+    case soft
+  }
+  
+  /// How content looks where it scrolls under the title, on iOS 26 and later
+  public var titleScrollEdgeStyle: TitleScrollEdgeStyle = .hard {
+    didSet { cardView?.updateScrollEdgeEffect() }
   }
   
   /// The card view. Gets set before `didBuild` is called
